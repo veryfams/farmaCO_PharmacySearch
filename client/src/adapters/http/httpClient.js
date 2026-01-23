@@ -1,9 +1,15 @@
 export async function postJson(url, body) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body ?? {})
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body ?? {})
+    });
+  } catch (err) {
+    // típico cuando una extensión bloquea, o el server no existe
+    throw new Error(`Network error calling ${url}: ${err?.message || err}`);
+  }
 
   const text = await res.text();
   let data = null;

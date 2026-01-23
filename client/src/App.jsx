@@ -7,7 +7,7 @@ import JsonPanel from "./ui/components/JsonPanel.jsx";
 import { PharmacyDirectoryHttpAdapter } from "./adapters/http/PharmacyDirectoryHttpAdapter.js";
 import { FindPharmacies } from "./application/usecases/FindPharmacies.js";
 
-const BFF_BASE = "http://localhost:5050";
+const BFF_BASE = "";
 
 export default function App() {
   const [lastRequest, setLastRequest] = useState(null);

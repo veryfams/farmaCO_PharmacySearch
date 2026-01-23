@@ -1,20 +1,22 @@
 import { IPharmacyDirectoryPort } from "../../application/ports/IPharmacyDirectoryPort.js";
+import { postJson } from "./httpClient.js"; // ajusta el path real
 
 export class PharmacyDirectoryHttpAdapter extends IPharmacyDirectoryPort {
-  constructor({ baseUrl }) {
+  constructor({ baseUrl = "" } = {}) {
     super();
     this.baseUrl = baseUrl;
   }
 
   async findPharmacies(criteria) {
-    const r = await fetch(`${this.baseUrl}/api/pharmacies/search`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(criteria)
-    });
+    // asegura que no quede doble slash si baseUrl es ""
+    const url = `${this.baseUrl}/api/pharmacies/search`.replace(/\/{2,}/g, "/");
 
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data?.error || "Search failed");
-    return data;
+    // si baseUrl incluye http(s), el replace anterior te rompe "http://"
+    // así que hacemos una versión segura:
+    const finalUrl = this.baseUrl
+      ? `${this.baseUrl.replace(/\/$/, "")}/api/pharmacies/search`
+      : "/api/pharmacies/search";
+
+    return postJson(finalUrl, criteria);
   }
 }
